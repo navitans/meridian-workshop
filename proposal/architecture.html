@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Components — System Architecture</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8fafc; color: #1e293b; padding: 2rem; }
+h1 { font-size: 1.6rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem; }
+.subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 2rem; }
+h2 { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }
+h3 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 0.6rem; }
+
+.section { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+
+/* Stack diagram */
+.stack { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 0; align-items: stretch; margin-bottom: 1.5rem; }
+.layer { background: #f1f5f9; border-radius: 10px; padding: 1rem; }
+.layer.frontend { border-top: 4px solid #3b82f6; }
+.layer.backend { border-top: 4px solid #10b981; }
+.arrow-col { display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #94a3b8; }
+.layer-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.75rem; }
+.layer.frontend .layer-title { color: #3b82f6; }
+.layer.backend .layer-title { color: #10b981; }
+
+.sublayer { background: white; border-radius: 7px; border: 1px solid #e2e8f0; padding: 0.65rem 0.85rem; margin-bottom: 0.5rem; }
+.sublayer:last-child { margin-bottom: 0; }
+.sublayer-name { font-weight: 600; font-size: 0.82rem; color: #0f172a; }
+.sublayer-desc { font-size: 0.75rem; color: #64748b; margin-top: 0.1rem; }
+
+/* Filter flow */
+.flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+.flow-step { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.6rem 1rem; text-align: center; }
+.flow-step .name { font-weight: 700; font-size: 0.82rem; color: #1d4ed8; }
+.flow-step .detail { font-size: 0.72rem; color: #3b82f6; margin-top: 0.15rem; }
+.flow-arrow { color: #94a3b8; font-size: 1.2rem; padding: 0 0.4rem; }
+
+/* Views grid */
+.views-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+.view-card { background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; padding: 0.85rem; }
+.view-card .route { font-family: monospace; font-size: 0.75rem; background: #e0e7ff; color: #3730a3; padding: 0.15rem 0.4rem; border-radius: 4px; margin-bottom: 0.4rem; display: inline-block; }
+.view-card .vname { font-weight: 700; font-size: 0.85rem; color: #0f172a; margin-bottom: 0.3rem; }
+.view-card .vdesc { font-size: 0.75rem; color: #64748b; line-height: 1.4; }
+
+/* API table */
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th { background: #f1f5f9; padding: 0.5rem 0.75rem; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+.method { font-family: monospace; font-weight: 700; color: #059669; }
+.path { font-family: monospace; color: #1e293b; }
+.param-tag { display: inline-block; background: #fef3c7; color: #92400e; font-size: 0.68rem; padding: 0.1rem 0.35rem; border-radius: 3px; margin: 0.1rem 0.1rem 0.1rem 0; font-family: monospace; }
+
+/* Data files */
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.6rem; }
+.file-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 7px; padding: 0.7rem 0.9rem; }
+.file-card .fname { font-family: monospace; font-size: 0.78rem; font-weight: 700; color: #166534; }
+.file-card .fdesc { font-size: 0.73rem; color: #15803d; margin-top: 0.2rem; }
+
+/* Composables */
+.composable-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.composable-card { background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 0.85rem; }
+.composable-card .cname { font-family: monospace; font-weight: 700; font-size: 0.82rem; color: #7e22ce; margin-bottom: 0.35rem; }
+.composable-card ul { list-style: none; }
+.composable-card li { font-size: 0.73rem; color: #6b21a8; padding-left: 0.8rem; position: relative; margin-bottom: 0.15rem; }
+.composable-card li::before { content: "·"; position: absolute; left: 0; }
+
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+.badge.port { background: #dbeafe; color: #1e40af; font-family: monospace; }
+.badge.tech { background: #f1f5f9; color: #475569; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.note { background: #fef9c3; border-left: 3px solid #eab308; padding: 0.6rem 0.9rem; border-radius: 0 6px 6px 0; font-size: 0.8rem; color: #713f12; margin-top: 0.75rem; }
+</style>
+</head>
+<body>
+
+<h1>Meridian Components — System Architecture</h1>
+<p class="subtitle">Current-state overview · Prepared for IT handoff · April 2026</p>
+
+<!-- Tech stack overview -->
+<div class="section">
+  <h2>Technology Stack</h2>
+  <div class="stack">
+    <div class="layer frontend">
+      <div class="layer-title">Frontend <span class="badge port">:3000</span></div>
+      <div class="sublayer">
+        <div class="sublayer-name">Vue 3 + Composition API</div>
+        <div class="sublayer-desc">Single-page application, component-based UI</div>
+      </div>
+      <div class="sublayer">
+        <div class="sublayer-name">Vite</div>
+        <div class="sublayer-desc">Build tool and dev server</div>
+      </div>
+      <div class="sublayer">
+        <div class="sublayer-name">Axios</div>
+        <div class="sublayer-desc">HTTP client for API calls (centralised in api.js)</div>
+      </div>
+      <div class="sublayer">
+        <div class="sublayer-name">Vue Router</div>
+        <div class="sublayer-desc">Client-side routing, 7 routes</div>
+      </div>
+    </div>
+    <div class="arrow-col">⇄</div>
+    <div class="layer backend">
+      <div class="layer-title">Backend <span class="badge port">:8001</span></div>
+      <div class="sublayer">
+        <div class="sublayer-name">Python + FastAPI</div>
+        <div class="sublayer-desc">REST API, automatic OpenAPI docs at /docs</div>
+      </div>
+      <div class="sublayer">
+        <div class="sublayer-name">Pydantic</div>
+        <div class="sublayer-desc">Request/response validation and serialisation</div>
+      </div>
+      <div class="sublayer">
+        <div class="sublayer-name">uv</div>
+        <div class="sublayer-desc">Python package manager and runner</div>
+      </div>
+      <div class="sublayer">
+        <div class="sublayer-name">JSON files (server/data/)</div>
+        <div class="sublayer-desc">In-memory data store — no database</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">⚠ No database: all data is loaded from JSON files at server startup. Changes (e.g. new purchase orders) persist only for the lifetime of the server process. A real database should be introduced before production deployment.</div>
+</div>
+
+<!-- Filter system -->
+<div class="section">
+  <h2>Filter System — Data Flow</h2>
+  <p style="font-size:0.82rem;color:#64748b;margin-bottom:1rem;">Four global filters (Time Period, Location, Category, Order Status) propagate from the UI through to backend queries via a singleton composable pattern.</p>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="name">FilterBar.vue</div>
+      <div class="detail">Global UI, always visible<br>v-model binds to shared refs</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="name">useFilters.js</div>
+      <div class="detail">Singleton composable<br>Module-level reactive refs</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="name">View Component</div>
+      <div class="detail">watch([...filters], loadData)<br>getCurrentFilters() on change</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="name">api.js</div>
+      <div class="detail">Builds URLSearchParams<br>Skips 'all' values</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="name">FastAPI</div>
+      <div class="detail">apply_filters()<br>filter_by_month()</div>
+    </div>
+  </div>
+</div>
+
+<!-- Views -->
+<div class="section">
+  <h2>Frontend Views</h2>
+  <div class="views-grid">
+    <div class="view-card">
+      <div class="route">/</div>
+      <div class="vname">Dashboard</div>
+      <div class="vdesc">KPIs, order health, inventory value by category, shortages, top products</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/inventory</div>
+      <div class="vname">Inventory</div>
+      <div class="vdesc">Stock levels table, search by name/SKU, low-stock indicators</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/orders</div>
+      <div class="vname">Orders</div>
+      <div class="vdesc">Order listing with status, customer, items, dates, values</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/spending</div>
+      <div class="vname">Finance</div>
+      <div class="vdesc">Revenue vs costs, monthly cost flow, category spending, transactions</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/demand</div>
+      <div class="vname">Demand Forecast</div>
+      <div class="vdesc">Demand trends (increasing/stable/decreasing), forecast table by SKU</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/reports</div>
+      <div class="vname">Reports</div>
+      <div class="vdesc">Quarterly performance, monthly revenue trend, MoM analysis — fully filter-aware</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/backlog</div>
+      <div class="vname">Backlog</div>
+      <div class="vdesc">Unfulfilled items by priority, purchase order creation</div>
+    </div>
+    <div class="view-card">
+      <div class="route">/restocking</div>
+      <div class="vname">Restocking ✦ new</div>
+      <div class="vdesc">Purchase order recommendations based on stock, demand and a budget ceiling</div>
+    </div>
+  </div>
+</div>
+
+<!-- Composables -->
+<div class="section">
+  <h2>Shared Composables (client/src/composables/)</h2>
+  <div class="composable-list">
+    <div class="composable-card">
+      <div class="cname">useFilters.js</div>
+      <ul>
+        <li>selectedPeriod, selectedLocation</li>
+        <li>selectedCategory, selectedStatus</li>
+        <li>getCurrentFilters() → API params</li>
+        <li>resetFilters()</li>
+        <li>hasActiveFilters (computed)</li>
+      </ul>
+    </div>
+    <div class="composable-card">
+      <div class="cname">useI18n.js</div>
+      <ul>
+        <li>t(key) — translate string</li>
+        <li>currentLocale (en / ja)</li>
+        <li>currentCurrency (USD / JPY)</li>
+        <li>translateProductName()</li>
+        <li>translateCustomerName()</li>
+      </ul>
+    </div>
+    <div class="composable-card">
+      <div class="cname">useAuth.js</div>
+      <ul>
+        <li>currentUser (ref)</li>
+        <li>User profile and task data</li>
+        <li>Mock auth — no real login</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- API Endpoints -->
+<div class="section">
+  <h2>API Endpoints (server/main.py)</h2>
+  <p style="font-size:0.8rem;color:#64748b;margin-bottom:0.75rem;">Base URL: <code style="background:#f1f5f9;padding:2px 6px;border-radius:3px;">http://localhost:8001/api</code> &nbsp;·&nbsp; Interactive docs: <code style="background:#f1f5f9;padding:2px 6px;border-radius:3px;">http://localhost:8001/docs</code></p>
+  <table>
+    <thead>
+      <tr><th>Method</th><th>Path</th><th>Filters</th><th>Returns</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="method">GET</td><td class="path">/api/inventory</td><td><span class="param-tag">warehouse</span><span class="param-tag">category</span></td><td>List of inventory items with stock levels and reorder points</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/inventory/{id}</td><td>—</td><td>Single inventory item</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/orders</td><td><span class="param-tag">warehouse</span><span class="param-tag">category</span><span class="param-tag">status</span><span class="param-tag">month</span></td><td>List of orders with line items, status, dates, values</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/orders/{id}</td><td>—</td><td>Single order</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/demand</td><td>—</td><td>Demand forecasts by SKU (current vs forecasted, trend)</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/backlog</td><td>—</td><td>Unfulfilled items with shortage quantities and priority</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/dashboard/summary</td><td><span class="param-tag">warehouse</span><span class="param-tag">category</span><span class="param-tag">status</span><span class="param-tag">month</span></td><td>Aggregated KPIs: inventory value, low stock count, pending orders</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/spending/summary</td><td>—</td><td>Procurement, operational, labor, overhead totals + MoM change</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/spending/monthly</td><td>—</td><td>Monthly cost breakdown by category</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/spending/categories</td><td>—</td><td>Spending by category with percentages</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/spending/transactions</td><td>—</td><td>Recent financial transactions</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/reports/quarterly</td><td><span class="param-tag">warehouse</span><span class="param-tag">category</span><span class="param-tag">status</span><span class="param-tag">month</span></td><td>Quarterly orders, revenue, avg order value, fulfillment rate</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/reports/monthly-trends</td><td><span class="param-tag">warehouse</span><span class="param-tag">category</span><span class="param-tag">status</span><span class="param-tag">month</span></td><td>Month-by-month order count and revenue</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/tasks</td><td>—</td><td>User tasks</td></tr>
+      <tr><td class="method">POST</td><td class="path">/api/tasks</td><td>—</td><td>Create task</td></tr>
+      <tr><td class="method">DELETE</td><td class="path">/api/tasks/{id}</td><td>—</td><td>Delete task</td></tr>
+      <tr><td class="method">PATCH</td><td class="path">/api/tasks/{id}</td><td>—</td><td>Toggle task completion</td></tr>
+      <tr><td class="method">POST</td><td class="path">/api/purchase-orders</td><td>—</td><td>Create purchase order from backlog item</td></tr>
+      <tr><td class="method">GET</td><td class="path">/api/purchase-orders/{backlog_item_id}</td><td>—</td><td>Get purchase order for a backlog item</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Data files -->
+<div class="section">
+  <h2>Data Files (server/data/)</h2>
+  <p style="font-size:0.82rem;color:#64748b;margin-bottom:0.75rem;">All data is loaded into memory at server startup from these JSON files. Edits take effect on next server restart.</p>
+  <div class="files-grid">
+    <div class="file-card"><div class="fname">inventory.json</div><div class="fdesc">All SKUs across SF, London, Tokyo — quantities, reorder points, unit costs, bin locations</div></div>
+    <div class="file-card"><div class="fname">orders.json</div><div class="fdesc">Complete order history — line items, customers, dates, status, warehouse, total values</div></div>
+    <div class="file-card"><div class="fname">demand_forecasts.json</div><div class="fdesc">Current vs forecasted demand per SKU with trend direction</div></div>
+    <div class="file-card"><div class="fname">backlog_items.json</div><div class="fdesc">Unfulfilled order shortages — quantities needed/available, days delayed, priority</div></div>
+    <div class="file-card"><div class="fname">spending.json</div><div class="fdesc">Procurement, operational, labor and overhead cost summaries with MoM change %</div></div>
+    <div class="file-card"><div class="fname">transactions.json</div><div class="fdesc">Financial transaction log with vendor, amount, category, date</div></div>
+    <div class="file-card"><div class="fname">purchase_orders.json</div><div class="fdesc">Purchase orders created from backlog items (initially empty)</div></div>
+  </div>
+</div>
+
+<!-- Running -->
+<div class="section">
+  <h2>Running the System</h2>
+  <div class="two-col">
+    <div>
+      <h3>Quick start (both servers)</h3>
+      <pre style="background:#f1f5f9;padding:0.75rem;border-radius:6px;font-size:0.8rem;overflow-x:auto;">bash scripts/start.sh</pre>
+      <h3 style="margin-top:1rem;">Backend only</h3>
+      <pre style="background:#f1f5f9;padding:0.75rem;border-radius:6px;font-size:0.8rem;overflow-x:auto;">cd server
+uv run python main.py</pre>
+    </div>
+    <div>
+      <h3>Frontend only</h3>
+      <pre style="background:#f1f5f9;padding:0.75rem;border-radius:6px;font-size:0.8rem;overflow-x:auto;">cd client
+npm install   # first time only
+npm run dev</pre>
+      <h3 style="margin-top:1rem;">API explorer</h3>
+      <pre style="background:#f1f5f9;padding:0.75rem;border-radius:6px;font-size:0.8rem;overflow-x:auto;">http://localhost:8001/docs</pre>
+    </div>
+  </div>
+</div>
+
+<p style="text-align:center;color:#94a3b8;font-size:0.75rem;margin-top:1rem;">Generated April 2026 · Meridian Components Inventory Dashboard v1.1</p>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Components — Capabilities Presentation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    gap: 2rem;
+  }
+
+  .deck {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .slide {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 3rem;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    border: 1px solid #334155;
+  }
+
+  .slide-number {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    font-size: 0.75rem;
+    color: #64748b;
+    letter-spacing: 0.05em;
+  }
+
+  .slide-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    margin-bottom: 1rem;
+  }
+
+  h1 { font-size: 2.4rem; font-weight: 700; line-height: 1.15; color: #f1f5f9; }
+  h2 { font-size: 1.7rem; font-weight: 700; line-height: 1.2; color: #f1f5f9; margin-bottom: 1.25rem; }
+  h3 { font-size: 1rem; font-weight: 600; color: #38bdf8; margin-bottom: 0.4rem; }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    margin-top: 0.75rem;
+  }
+
+  .tagline {
+    font-size: 1.3rem;
+    color: #38bdf8;
+    margin-top: 1.5rem;
+    font-weight: 500;
+  }
+
+  p { color: #94a3b8; line-height: 1.65; font-size: 0.95rem; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-top: 0.5rem; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; margin-top: 0.5rem; }
+
+  .card {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 1.25rem;
+    border: 1px solid #334155;
+  }
+
+  .card p { font-size: 0.88rem; }
+
+  .badge {
+    display: inline-block;
+    background: #0ea5e9;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.6rem;
+  }
+
+  .badge.required { background: #0ea5e9; }
+  .badge.desired { background: #7c3aed; }
+  .badge.phase { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; }
+
+  ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  ul li { color: #94a3b8; font-size: 0.92rem; padding-left: 1.2rem; position: relative; }
+  ul li::before { content: "→"; position: absolute; left: 0; color: #38bdf8; }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 1rem;
+    align-items: start;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #1e293b;
+  }
+  .timeline-row:last-child { border-bottom: none; }
+  .week-label { font-size: 0.75rem; font-weight: 700; color: #38bdf8; padding-top: 0.15rem; }
+  .timeline-item h3 { font-size: 0.9rem; margin-bottom: 0.2rem; color: #f1f5f9; }
+  .timeline-item p { font-size: 0.82rem; }
+
+  .pain-point {
+    background: #0f172a;
+    border-left: 3px solid #f59e0b;
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 0.75rem;
+  }
+  .pain-point h3 { color: #f59e0b; font-size: 0.88rem; margin-bottom: 0.25rem; }
+  .pain-point p { font-size: 0.88rem; }
+
+  .stat {
+    text-align: center;
+    padding: 1.25rem;
+  }
+  .stat .number { font-size: 2.2rem; font-weight: 800; color: #38bdf8; }
+  .stat .label { font-size: 0.8rem; color: #64748b; margin-top: 0.25rem; }
+
+  .why-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #334155;
+  }
+  .why-row:last-child { border-bottom: none; }
+  .why-icon { font-size: 1.4rem; flex-shrink: 0; width: 2rem; text-align: center; }
+  .why-row h3 { font-size: 0.92rem; color: #f1f5f9; margin-bottom: 0.2rem; }
+  .why-row p { font-size: 0.85rem; }
+
+  .cta {
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .cta .big { font-size: 1.6rem; font-weight: 700; color: #f1f5f9; margin-bottom: 0.75rem; }
+  .cta .contact { color: #38bdf8; font-size: 0.95rem; margin-top: 1rem; }
+
+  .nav {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 100;
+  }
+  .nav button {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .nav button:hover { background: #334155; }
+
+  /* Presentation mode */
+  body.present { padding: 0; overflow: hidden; height: 100vh; justify-content: center; }
+  body.present .deck { gap: 0; }
+  body.present .slide { display: none; border-radius: 0; min-height: 100vh; border: none; }
+  body.present .slide.active { display: flex; }
+  body.present #scroll-hint { display: none; }
+</style>
+</head>
+<body>
+
+<div id="scroll-hint" style="color:#64748b;font-size:0.8rem;margin-bottom:0.5rem;">
+  Scroll to read all slides &nbsp;·&nbsp; Press <kbd style="background:#1e293b;border:1px solid #334155;padding:1px 5px;border-radius:3px;font-size:0.75rem;">P</kbd> for presentation mode
+</div>
+
+<div class="deck">
+
+  <!-- Slide 1: Title -->
+  <div class="slide" id="slide-1">
+    <span class="slide-number">1 / 12</span>
+    <div class="slide-label">Capabilities Presentation</div>
+    <h1>Meridian Components<br>Inventory Dashboard</h1>
+    <p class="subtitle">Modernization &amp; Extension Engagement<br>RFP #MC-2026-0417 · April 2026</p>
+    <p class="tagline">From incomplete to production-ready — in eight weeks.</p>
+  </div>
+
+  <!-- Slide 2: About Us -->
+  <div class="slide" id="slide-2">
+    <span class="slide-number">2 / 12</span>
+    <div class="slide-label">Who We Are</div>
+    <h2>We fix what vendors leave behind.</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="stat">
+          <div class="number">40+</div>
+          <div class="label">Vendor transitions completed</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="number">8 yrs</div>
+          <div class="label">Vue &amp; Python stack experience</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="number">100%</div>
+          <div class="label">On-time delivery, last 12 engagements</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem;">We specialize in inheriting under-documented codebases, stabilizing them, and extending them — without creating new debt.</p>
+  </div>
+
+  <!-- Slide 3: Understanding the Problem -->
+  <div class="slide" id="slide-3">
+    <span class="slide-number">3 / 12</span>
+    <div class="slide-label">The Problem</div>
+    <h2>Three blockers. One engagement.</h2>
+    <div class="pain-point">
+      <h3>IT won't approve changes</h3>
+      <p>No automated test coverage means every change is a risk your IT team can't quantify — so nothing gets approved.</p>
+    </div>
+    <div class="pain-point">
+      <h3>Reports is broken</h3>
+      <p>At least eight known defects in the module your operations team uses daily. The previous vendor left without fixing them.</p>
+    </div>
+    <div class="pain-point">
+      <h3>Restocking is manual</h3>
+      <p>R. Tanaka's team is making purchase decisions by hand that the system should be surfacing automatically, costing time and margin.</p>
+    </div>
+  </div>
+
+  <!-- Slide 4: Our Approach -->
+  <div class="slide" id="slide-4">
+    <span class="slide-number">4 / 12</span>
+    <div class="slide-label">Our Approach</div>
+    <h2>Sequence matters.</h2>
+    <p style="margin-bottom:1.25rem;">We don't start with the most visible work — we start with the work that unblocks everything else.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Phase 1 — Stabilize</h3>
+        <ul>
+          <li>Establish browser test coverage (R3)</li>
+          <li>Audit &amp; remediate Reports defects (R1)</li>
+          <li>Architecture documentation (R4)</li>
+        </ul>
+        <p style="margin-top:0.75rem;font-size:0.82rem;">Tests first means IT can approve changes. Reports fixed means ops can trust their data.</p>
+      </div>
+      <div class="card">
+        <h3>Phase 2 — Extend</h3>
+        <ul>
+          <li>Restocking recommendations view (R2)</li>
+          <li>UI modernization (D1)</li>
+          <li>Full i18n for Tokyo team (D2)</li>
+          <li>Dark mode (D3)</li>
+        </ul>
+        <p style="margin-top:0.75rem;font-size:0.82rem;">New capabilities built on a stable, tested foundation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: R1 — Reports -->
+  <div class="slide" id="slide-5">
+    <span class="slide-number">5 / 12</span>
+    <div class="slide-label">Required — R1</div>
+    <h2>Reports remediation</h2>
+    <p style="margin-bottom:1.25rem;">The previous vendor documented known issues but didn't resolve them. We will audit every defect — filter wiring, i18n gaps, API pattern inconsistencies — and fix them systematically.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>What we'll do</h3>
+        <ul>
+          <li>Full defect audit against vendor handoff notes</li>
+          <li>Fix all filter behavior issues</li>
+          <li>Close i18n gaps in the Reports module</li>
+          <li>Standardize API patterns (Options → Composition API)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Definition of done</h3>
+        <ul>
+          <li>All reported defects resolved</li>
+          <li>Browser tests cover filter interactions</li>
+          <li>No console errors in normal operation</li>
+          <li>Verified against all three warehouse locales</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: R2 — Restocking -->
+  <div class="slide" id="slide-6">
+    <span class="slide-number">6 / 12</span>
+    <div class="slide-label">Required — R2</div>
+    <h2>Restocking recommendations</h2>
+    <p style="margin-bottom:1.25rem;">A new view that gives your operations team actionable purchase order recommendations — surfaced automatically, not calculated by hand.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Inputs</h3>
+        <ul>
+          <li>Current stock levels</li>
+          <li>Demand forecast data</li>
+          <li>Operator budget ceiling</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Output</h3>
+        <ul>
+          <li>Ranked reorder recommendations</li>
+          <li>Estimated cost per item</li>
+          <li>Total within budget ceiling</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Coverage</h3>
+        <ul>
+          <li>All three warehouses</li>
+          <li>Filter by category</li>
+          <li>Full browser test coverage</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: R3 — Testing -->
+  <div class="slide" id="slide-7">
+    <span class="slide-number">7 / 12</span>
+    <div class="slide-label">Required — R3</div>
+    <h2>Automated browser testing</h2>
+    <p style="margin-bottom:1.25rem;">Your IT team needs confidence before approving changes. We'll deliver end-to-end coverage of the flows that matter most.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Critical flows covered</h3>
+        <ul>
+          <li>Reports filter interactions</li>
+          <li>Restocking workflow (end-to-end)</li>
+          <li>Inventory browsing across warehouses</li>
+          <li>Order status views</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tooling</h3>
+        <ul>
+          <li>Playwright (browser automation)</li>
+          <li>Runnable locally and in CI</li>
+          <li>Documented — IT can extend</li>
+          <li>Delivered with the codebase</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: R4 — Architecture -->
+  <div class="slide" id="slide-8">
+    <span class="slide-number">8 / 12</span>
+    <div class="slide-label">Required — R4</div>
+    <h2>Architecture documentation</h2>
+    <p style="margin-bottom:1.25rem;">We'll produce a current-state architecture overview your IT team can actually use — not a diagram no one reads.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>What's included</h3>
+        <ul>
+          <li>Component &amp; data flow diagram</li>
+          <li>API endpoint reference</li>
+          <li>Data model overview</li>
+          <li>Filter system explanation</li>
+          <li>Deployment &amp; run instructions</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Format</h3>
+        <ul>
+          <li>Self-contained HTML (viewable anywhere)</li>
+          <li>Written for IT maintainers, not developers</li>
+          <li>Reflects actual code, not the previous vendor's notes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: Timeline -->
+  <div class="slide" id="slide-9">
+    <span class="slide-number">9 / 12</span>
+    <div class="slide-label">Timeline</div>
+    <h2>Eight weeks to production-ready.</h2>
+    <div style="margin-top:0.5rem;">
+      <div class="timeline-row">
+        <div class="week-label">Wk 1–2</div>
+        <div class="timeline-item">
+          <h3>Codebase onboarding &amp; architecture review</h3>
+          <p>Audit the full codebase, document defects, deliver R4 architecture overview. Establish test harness.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="week-label">Wk 3–4</div>
+        <div class="timeline-item">
+          <h3>Reports remediation (R1) + test coverage (R3)</h3>
+          <p>Fix all Reports defects. Write browser tests for critical flows. IT approval gates cleared.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="week-label">Wk 5–7</div>
+        <div class="timeline-item">
+          <h3>Restocking feature (R2)</h3>
+          <p>Design, build, and test the Restocking recommendations view. Demo to ops team at end of week 6.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="week-label">Wk 8</div>
+        <div class="timeline-item">
+          <h3>Desired items + handoff</h3>
+          <p>UI modernization (D1), i18n (D2), dark mode (D3) as capacity allows. Final handoff to IT.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 10: Pricing -->
+  <div class="slide" id="slide-10">
+    <span class="slide-number">10 / 12</span>
+    <div class="slide-label">Pricing</div>
+    <h2>T&amp;M, not-to-exceed.</h2>
+    <p style="margin-bottom:1.25rem;">We propose time and materials with a firm ceiling — you get the flexibility of T&amp;M with the cost predictability of fixed-fee.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Rate structure</h3>
+        <ul>
+          <li>Senior engineer: $185/hr</li>
+          <li>Estimated 320 hrs (8 wks × 2 engineers)</li>
+          <li>Not-to-exceed: $65,000</li>
+        </ul>
+        <p style="margin-top:0.75rem;font-size:0.82rem;">Desired items (D1–D3) included within ceiling as stretch goals — no separate line item.</p>
+      </div>
+      <div class="card">
+        <h3>What's covered</h3>
+        <ul>
+          <li>All required items (R1–R4)</li>
+          <li>Desired items as capacity allows</li>
+          <li>All test artifacts delivered with codebase</li>
+          <li>Architecture docs, no extra charge</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 11: Why Us -->
+  <div class="slide" id="slide-11">
+    <span class="slide-number">11 / 12</span>
+    <div class="slide-label">Why Us</div>
+    <h2>Why we're the right team for this.</h2>
+    <div style="margin-top:0.75rem;">
+      <div class="why-row">
+        <div class="why-icon">⚡</div>
+        <div>
+          <h3>We inherit codebases for a living</h3>
+          <p>Thin handoffs, undocumented decisions, mixed patterns — this is our normal. We won't lose weeks figuring out what the previous vendor built.</p>
+        </div>
+      </div>
+      <div class="why-row">
+        <div class="why-icon">🔒</div>
+        <div>
+          <h3>Tests first, features second</h3>
+          <p>We won't ship new functionality on an untested foundation. Your IT team will have coverage before the Restocking feature ships.</p>
+        </div>
+      </div>
+      <div class="why-row">
+        <div class="why-icon">📦</div>
+        <div>
+          <h3>We hand off, not just deliver</h3>
+          <p>Architecture docs, runbooks, and test suites written for the team that maintains it — not for us to keep the contract.</p>
+        </div>
+      </div>
+      <div class="why-row">
+        <div class="why-icon">🌏</div>
+        <div>
+          <h3>Multi-locale experience</h3>
+          <p>Your Tokyo team deserves the same experience as San Francisco. We've delivered i18n rollouts across distributed warehouse operations before.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 12: Close -->
+  <div class="slide" id="slide-12">
+    <span class="slide-number">12 / 12</span>
+    <div class="slide-label">Next Steps</div>
+    <div class="cta">
+      <div class="big">Let's get Meridian's dashboard<br>to where it should have been.</div>
+      <p style="margin-top:1rem;max-width:520px;margin-left:auto;margin-right:auto;">We're available to answer questions, clarify scope, or walk through the technical approach in more detail. References from comparable engagements available on request.</p>
+      <p class="contact">Questions to procurement@meridiancomponents.example by April 28</p>
+      <p style="margin-top:2rem;color:#64748b;font-size:0.85rem;">[Your Firm Name] &nbsp;·&nbsp; [contact@yourfirm.example] &nbsp;·&nbsp; [yourfirm.example]</p>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<div class="nav" id="nav-controls">
+  <button onclick="togglePresent()">Present</button>
+  <button onclick="prevSlide()" id="btn-prev" style="display:none">← Prev</button>
+  <button onclick="nextSlide()" id="btn-next" style="display:none">Next →</button>
+  <button onclick="togglePresent()" id="btn-exit" style="display:none">Exit</button>
+</div>
+
+<script>
+  let currentSlide = 1;
+  const total = 12;
+  let presenting = false;
+
+  function togglePresent() {
+    presenting = !presenting;
+    document.body.classList.toggle('present', presenting);
+    document.getElementById('btn-prev').style.display = presenting ? '' : 'none';
+    document.getElementById('btn-next').style.display = presenting ? '' : 'none';
+    document.getElementById('btn-exit').style.display = presenting ? '' : 'none';
+    document.querySelector('.nav button:first-child').style.display = presenting ? 'none' : '';
+    if (presenting) showSlide(1);
+  }
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('slide-' + n).classList.add('active');
+    currentSlide = n;
+  }
+
+  function nextSlide() {
+    if (currentSlide < total) showSlide(currentSlide + 1);
+  }
+
+  function prevSlide() {
+    if (currentSlide > 1) showSlide(currentSlide - 1);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!presenting) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+    if (e.key === 'Escape') togglePresent();
+  });
+</script>
+</body>
+</html>
